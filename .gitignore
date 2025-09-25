@@ -1,0 +1,8 @@
+# Mac OS X files
+.DS_Store
+
+# IDE and AI Agent files
+.idea/
+.zencoder/
+.vscode/
+.claude/
