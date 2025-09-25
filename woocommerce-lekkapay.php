@@ -3,7 +3,7 @@
  * Plugin Name: WooCommerce LekkaPay Gateway
  * Plugin URI: https://github.com/lekkapay/woocommerce-lekkapay
  * Description: Accept payments via LekkaPay's Hosted Payment Page - Cards, Instant EFT, Vouchers, Crypto, and more.
- * Version: 1.0.2
+ * Version: 1.0.5
  * Author: LekkaPay
  * Author URI: https://lekkapay.com
  * Text Domain: woocommerce-lekkapay
@@ -20,7 +20,7 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( 'WC_LEKKAPAY_VERSION' ) ) {
-	define( 'WC_LEKKAPAY_VERSION', '1.0.2' );
+	define( 'WC_LEKKAPAY_VERSION', '1.0.5' );
 }
 
 if ( ! defined( 'WC_LEKKAPAY_PLUGIN_FILE' ) ) {

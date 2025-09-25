@@ -186,18 +186,59 @@ class WC_Gateway_Lekkapay extends WC_Payment_Gateway {
 				'type'  => 'title',
 				'description' => __( 'Configure additional checkout page features and customer experience options.', 'woocommerce-lekkapay' ),
 			],
-			'enable_promotions' => [
-				'title'       => __( 'Enable Promotion Codes', 'woocommerce-lekkapay' ),
-				'type'        => 'checkbox',
-				'label'       => __( 'Show promotion/discount code field on checkout', 'woocommerce-lekkapay' ),
-				'default'     => 'no',
-				'description' => __( 'Note: You will need to handle validation via webhooks.', 'woocommerce-lekkapay' ),
+			'blocks_display_section' => [
+				'title' => __( 'Checkout Block Display', 'woocommerce-lekkapay' ),
+				'type'  => 'title',
+				'description' => __( 'Customize how LekkaPay appears in WooCommerce checkout blocks.', 'woocommerce-lekkapay' ),
 			],
-			'enable_address_autocomplete' => [
-				'title'       => __( 'Address Autocomplete', 'woocommerce-lekkapay' ),
+			'show_logo' => [
+				'title'       => __( 'Show Logo', 'woocommerce-lekkapay' ),
 				'type'        => 'checkbox',
-				'label'       => __( 'Enable Google Places address autocomplete', 'woocommerce-lekkapay' ),
+				'label'       => __( 'Display LekkaPay logo in checkout blocks', 'woocommerce-lekkapay' ),
 				'default'     => 'yes',
+				'desc_tip'    => true,
+			],
+			'show_payment_icons' => [
+				'title'       => __( 'Show Payment Method Icons', 'woocommerce-lekkapay' ),
+				'type'        => 'checkbox',
+				'label'       => __( 'Display payment method icons in checkout blocks', 'woocommerce-lekkapay' ),
+				'default'     => 'yes',
+				'desc_tip'    => true,
+			],
+			'block_payment_icons' => [
+				'title'       => __( 'Payment Method Icons', 'woocommerce-lekkapay' ),
+				'type'        => 'multiselect',
+				'description' => __( 'Select which payment method icons to display in checkout blocks. Leave empty to show icons based on enabled payment methods.', 'woocommerce-lekkapay' ),
+				'options'     => [
+					'card'        => __( 'Credit/Debit Cards', 'woocommerce-lekkapay' ),
+					'eft'         => __( 'Electronic Funds Transfer', 'woocommerce-lekkapay' ),
+					'instant_eft' => __( 'Instant EFT (OZOW/NIBBS)', 'woocommerce-lekkapay' ),
+					'voucher'     => __( 'Voucher Payments', 'woocommerce-lekkapay' ),
+					'crypto'      => __( 'Cryptocurrency', 'woocommerce-lekkapay' ),
+					'mpesa'       => __( 'M-Pesa Mobile Money', 'woocommerce-lekkapay' ),
+				],
+				'default'     => [],
+				'desc_tip'    => true,
+			],
+			'block_feature_text_1' => [
+				'title'       => __( 'Feature Text 1', 'woocommerce-lekkapay' ),
+				'type'        => 'text',
+				'description' => __( 'First feature text shown below payment method description.', 'woocommerce-lekkapay' ),
+				'default'     => __( '🔒 Secure Payment', 'woocommerce-lekkapay' ),
+				'desc_tip'    => true,
+			],
+			'block_feature_text_2' => [
+				'title'       => __( 'Feature Text 2', 'woocommerce-lekkapay' ),
+				'type'        => 'text',
+				'description' => __( 'Second feature text shown below payment method description.', 'woocommerce-lekkapay' ),
+				'default'     => __( '⚡ Instant Processing', 'woocommerce-lekkapay' ),
+				'desc_tip'    => true,
+			],
+			'block_feature_text_3' => [
+				'title'       => __( 'Feature Text 3', 'woocommerce-lekkapay' ),
+				'type'        => 'text',
+				'description' => __( 'Third feature text shown below payment method description.', 'woocommerce-lekkapay' ),
+				'default'     => __( '💳 Multiple Methods', 'woocommerce-lekkapay' ),
 				'desc_tip'    => true,
 			],
 			'session_expiry' => [
@@ -704,13 +745,13 @@ class WC_Gateway_Lekkapay extends WC_Payment_Gateway {
 	 */
 	private function get_features_config( $order ) {
 		return [
-			'save_customer'                => $order->get_customer_id() > 0,
-			'allow_customer_login'         => $order->get_customer_id() > 0,
+			'save_customer'                => false,
+			'allow_customer_login'         => false,
 			'require_shipping_address'     => $order->needs_shipping_address(),
-			'collect_billing_address'      => true,
+			'collect_billing_address'      => false,
 			'show_order_summary'           => true,
-			'enable_address_autocomplete'  => 'yes' === $this->get_option( 'enable_address_autocomplete', 'yes' ),
-			'enable_promotions'            => 'yes' === $this->get_option( 'enable_promotions', 'no' ),
+			'enable_address_autocomplete'  => false,
+			'enable_promotions'            => false,
 		];
 	}
 

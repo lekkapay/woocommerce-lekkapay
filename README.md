@@ -1,14 +1,13 @@
 # WooCommerce LekkaPay Gateway
 
-Accept secure payments in South Africa with LekkaPay's comprehensive payment gateway for WooCommerce. Support multiple payment methods including cards, instant EFT, vouchers, and cryptocurrency through a single, PCI-compliant integration.
+Accept secure payments with LekkaPay's comprehensive payment gateway for WooCommerce. Support multiple payment methods including cards, instant EFT, vouchers, and cryptocurrency through a single, PCI-compliant integration.
 
 ## Features
 
-- **Multi-Payment Methods**: Cards, Instant EFT, Vouchers, Cryptocurrency, Apple Pay, Google Pay, PayPal
+- **Multi-Payment Methods**: Cards, Instant EFT, Vouchers, Cryptocurrency
 - **PCI SAQ-A Compliant**: Hosted Payment Page - no sensitive data stored on your server
 - **WooCommerce Blocks**: Full support for both classic checkout and new WooCommerce checkout blocks
 - **Tokenization**: Secure payment method storage for returning customers
-- **WooCommerce Subscriptions**: Complete support for recurring payments and subscription management
 - **Smart Refunds**: Automatic void/refund logic for same-day transactions
 - **Real-time Webhooks**: Instant payment status updates with signature verification
 - **Advanced Logging**: Comprehensive debug mode for troubleshooting
@@ -43,12 +42,11 @@ Accept secure payments in South Africa with LekkaPay's comprehensive payment gat
 
 ### 1. Get API Credentials
 
-1. Sign up for a LekkaPay merchant account at [lekkapay.com](https://lekkapay.com)
+1. Sign up for a LekkaPay merchant account
 2. Complete your merchant verification process
 3. Access your merchant dashboard
-4. Navigate to **API Settings** or **Developer Tools**
-5. Generate your **API Key** and **API Secret**
-6. Note your environment (test/live) credentials
+4. Retrieve your API credentials: **API Key** and **API Secret**
+5. Alternatively, use sandbox credentials for testing or ask your LekkaPay support team for credentials
 
 ### 2. Configure Plugin Settings
 
@@ -75,7 +73,6 @@ Accept secure payments in South Africa with LekkaPay's comprehensive payment gat
 Set up webhooks in your LekkaPay dashboard for real-time updates:
 
 - **Webhook URL**: `https://yoursite.com/wc-api/WC_Gateway_Lekkapay`
-- **Events**: `payment.succeeded`, `payment.failed`, `payment.cancelled`, `payment.refunded`
 
 ## Testing
 
@@ -151,7 +148,6 @@ The plugin intelligently handles refunds and voids:
 #### "Payment error: Invalid credentials"
 - Verify API key and secret are correct
 - Ensure environment setting (Sandbox/Production) matches your credentials
-- Check key format: test_key_xxx for sandbox, live_key_xxx for production
 
 #### "Webhook not received"
 - Confirm webhook URL is publicly accessible: `https://yoursite.com/wc-api/WC_Gateway_Lekkapay`
@@ -213,7 +209,6 @@ For detailed API documentation, visit: [LekkaPay API Docs](https://apidocs.lekka
 
 - Email: support@lekkapay.com
 - Documentation: [LekkaPay Help Center](https://help.lekkapay.com)
-- Merchant Dashboard: [dashboard.lekkapay.com](https://dashboard.lekkapay.com)
 
 ## Contributing
 
@@ -243,7 +238,7 @@ This plugin is licensed under the GPL v2 or later.
 - Blocks integration timing issues
 - Hook registration for payment method type registration
 
-### 1.0.1 (2024-09-24)
+### 1.0.1 (2024-09-23)
 #### Added
 - WooCommerce Blocks support infrastructure
 - Enhanced debugging capabilities
@@ -254,7 +249,7 @@ This plugin is licensed under the GPL v2 or later.
 
 ### 1.0.0
 #### Initial Release
-- Support for Cards, Instant EFT, Vouchers, Cryptocurrency, Apple Pay, Google Pay, PayPal
+- Support for Cards, Instant EFT, Vouchers, Cryptocurrency
 - PCI SAQ-A compliant hosted payment page
 - Tokenization and saved payment methods
 - WooCommerce Subscriptions support with automatic renewals

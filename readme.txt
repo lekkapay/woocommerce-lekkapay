@@ -10,7 +10,7 @@ WC tested up to: 10.2
 License: GPL v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Accept secure payments in South Africa via LekkaPay's Hosted Payment Page - Cards, Instant EFT, Vouchers, Crypto, and more. Full WooCommerce Blocks support.
+Accept secure payments via LekkaPay's Hosted Payment Page - Cards, Instant EFT, Vouchers, Crypto, and more. Full WooCommerce Blocks support.
 
 == Description ==
 
@@ -20,7 +20,6 @@ The WooCommerce LekkaPay Gateway plugin allows you to accept payments on your Wo
 * **Instant EFT** - Direct bank transfers and real-time EFT
 * **Vouchers** - Various voucher payment systems
 * **Cryptocurrency** - Bitcoin and other supported cryptocurrencies
-* **Digital Wallets** - Apple Pay, Google Pay, PayPal
 * **Tokenization** - Save payment methods for future use
 * **Subscriptions** - Recurring payment support with automatic renewals
 
@@ -49,7 +48,8 @@ The WooCommerce LekkaPay Gateway plugin allows you to accept payments on your Wo
 1. **Get API Credentials:**
    - Log into your LekkaPay merchant dashboard
    - Navigate to API section
-   - Copy your Public Key and Secret Key
+   - Copy your API Key and API Secret
+   - Alternatively the API Keys will be provided by your LekkaPay account manager
 
 2. **Configure Plugin:**
    - Go to WooCommerce → Settings → Payments → LekkaPay
@@ -68,19 +68,13 @@ The WooCommerce LekkaPay Gateway plugin allows you to accept payments on your Wo
 For real-time payment updates, configure webhooks in your LekkaPay dashboard:
 
 1. **Webhook URL:** `https://yoursite.com/wc-api/WC_Gateway_Lekkapay`
-2. **Events to Subscribe:**
-   - payment.succeeded
-   - payment.failed
-   - payment.cancelled
-   - payment.refunded
-
-3. **Optional:** Set a webhook secret for additional security
+2. **Optional:** Set a webhook secret for additional security
 
 == Frequently Asked Questions ==
 
 = What payment methods are supported? =
 
-LekkaPay supports multiple payment methods including credit/debit cards, instant EFT, vouchers, cryptocurrency, and digital wallets. The available methods depend on your merchant configuration.
+LekkaPay supports multiple payment methods including credit/debit cards, instant EFT, vouchers, cryptocurrency and more. The available methods depend on your merchant configuration.
 
 = Is this plugin PCI compliant? =
 
@@ -137,7 +131,7 @@ If you're using WooCommerce checkout blocks, ensure you have plugin version 1.0.
 * Initial release
 * Support for Cards, Instant EFT, Vouchers, Cryptocurrency, Digital Wallets
 * PCI SAQ-A compliant hosted payment page
-* Tokenization and WooCommerce Subscriptions support
+* Tokenization support
 * Smart refund/void logic for same-day transactions
 * Real-time webhook integration with signature verification
 * HPOS (High-Performance Order Storage) compatibility
