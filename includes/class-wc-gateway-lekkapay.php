@@ -791,6 +791,48 @@ class WC_Gateway_Lekkapay extends WC_Payment_Gateway {
 	}
 
 	/**
+	 * Enqueue admin scripts for better refund error handling.
+	 *
+	 * @param string $hook_suffix The current admin page hook suffix.
+	 */
+	public function admin_enqueue_scripts( $hook_suffix ) {
+		// Only load on order edit pages
+		if ( 'post.php' !== $hook_suffix || get_post_type() !== 'shop_order' ) {
+			return;
+		}
+
+		// Only enqueue if this order used LekkaPay
+		$order = wc_get_order( get_the_ID() );
+		if ( ! $order || $order->get_payment_method() !== $this->id ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'lekkapay-admin-refunds',
+			WC_LEKKAPAY_PLUGIN_URL . 'assets/js/admin/order-refunds.js',
+			[ 'jquery', 'woocommerce_admin' ],
+			WC_LEKKAPAY_VERSION,
+			true
+		);
+
+		// Localize script with helpful data
+		wp_localize_script(
+			'lekkapay-admin-refunds',
+			'lekkapay_refund_params',
+			[
+				'gateway_id' => $this->id,
+				'gateway_title' => $this->get_title(),
+				'messages' => [
+					'refund_failed' => __( 'LekkaPay refund failed. Please check the order notes for details.', 'woocommerce-lekkapay' ),
+					'connection_error' => __( 'Connection error with LekkaPay. Please try again.', 'woocommerce-lekkapay' ),
+					'processing' => __( 'Processing LekkaPay refund...', 'woocommerce-lekkapay' ),
+				],
+			]
+		);
+	}
+
+
+	/**
 	 * Process refund - intelligently chooses void or refund based on timing.
 	 *
 	 * @param int    $order_id Order ID.
@@ -799,9 +841,13 @@ class WC_Gateway_Lekkapay extends WC_Payment_Gateway {
 	 * @return bool|WP_Error
 	 */
 	public function process_refund( $order_id, $amount = null, $reason = '' ) {
+		// Start output buffering to catch any unexpected output
+		ob_start();
+
 		$order = wc_get_order( $order_id );
 
 		if ( ! $order ) {
+			ob_end_clean(); // Clean any captured output
 			return new WP_Error( 'invalid_order', __( 'Order not found.', 'woocommerce-lekkapay' ) );
 		}
 
@@ -809,10 +855,12 @@ class WC_Gateway_Lekkapay extends WC_Payment_Gateway {
 		$original_order_id = $order->get_meta( '_lekkapay_original_order_id', true );
 		
 		if ( empty( $transaction_id ) ) {
+			ob_end_clean();
 			return new WP_Error( 'no_transaction_id', __( 'Transaction ID not found.', 'woocommerce-lekkapay' ) );
 		}
 
 		if ( empty( $original_order_id ) ) {
+			ob_end_clean();
 			return new WP_Error( 'no_original_order_id', __( 'Original order ID not found. This order may have been processed before the refund system was updated.', 'woocommerce-lekkapay' ) );
 		}
 
@@ -828,8 +876,9 @@ class WC_Gateway_Lekkapay extends WC_Payment_Gateway {
 
 		// Check if this is a CARD transaction (required for void/refund operations)
 		if ( $payment_method !== 'CARD' ) {
-			return new WP_Error( 
-				'unsupported_payment_method', 
+			ob_end_clean();
+			return new WP_Error(
+				'unsupported_payment_method',
 				sprintf(
 					__( 'Refunds are currently only supported for card transactions. This transaction used: %s', 'woocommerce-lekkapay' ),
 					$payment_method
@@ -847,7 +896,7 @@ class WC_Gateway_Lekkapay extends WC_Payment_Gateway {
 			$operation_type = 'void';
 		} else {
 			// Use refund for partial refunds or transactions from previous days
-			$response = $this->api_client->refund( $original_order_id, (float) $amount, $reason, $payment_method );
+			$response = $this->api_client->refund( $original_order_id, (float) $amount, $order->get_currency(), $reason, $payment_method );
 			$operation_type = 'refund';
 		}
 
@@ -856,22 +905,52 @@ class WC_Gateway_Lekkapay extends WC_Payment_Gateway {
 			
 			// If void failed and it was a same-day transaction, try refund as fallback
 			if ( $operation_type === 'void' && $is_full_refund ) {
+				// Add note about void failure before attempting refund fallback
+				$order->add_order_note(
+					sprintf(
+						__( 'LekkaPay void failed (%s), attempting refund as fallback...', 'woocommerce-lekkapay' ),
+						$error_message
+					)
+				);
+
 				Lekkapay_Logger::info( 'Void failed, attempting refund as fallback', [
 					'order_id'       => $order_id,
 					'original_error' => $error_message,
 				] );
-				
-				$response = $this->api_client->refund( $original_order_id, (float) $amount, $reason, $payment_method );
+
+				$response = $this->api_client->refund( $original_order_id, (float) $amount, $order->get_currency(), $reason, $payment_method );
 				$operation_type = 'refund';
-				
+
 				if ( $response->is_error() ) {
 					$error_message = $response->message();
+					// Add note about fallback refund also failing
+					$order->add_order_note(
+						sprintf(
+							__( 'LekkaPay fallback refund also failed: %s', 'woocommerce-lekkapay' ),
+							$error_message
+						)
+					);
 				} else {
-					// Fallback refund succeeded
+					// Fallback refund succeeded - add success note
+					$order->add_order_note(
+						sprintf(
+							__( 'LekkaPay refund succeeded as fallback after void failure. Amount: %s', 'woocommerce-lekkapay' ),
+							wc_price( $amount, [ 'currency' => $order->get_currency() ] )
+						)
+					);
 					return $this->handle_successful_refund_response( $order, $response, $amount, $operation_type );
 				}
 			}
 			
+			// Add order note about the failure
+			$order->add_order_note(
+				sprintf(
+					__( 'LekkaPay %s failed: %s', 'woocommerce-lekkapay' ),
+					ucfirst( $operation_type ),
+					$error_message
+				)
+			);
+
 			Lekkapay_Logger::error( ucfirst( $operation_type ) . ' failed', [
 				'order_id'         => $order_id,
 				'original_order_id' => $original_order_id,
@@ -881,8 +960,35 @@ class WC_Gateway_Lekkapay extends WC_Payment_Gateway {
 				'operation'        => $operation_type,
 				'error'            => $error_message,
 			] );
-			
-			return new WP_Error( $operation_type . '_failed', $error_message );
+
+			// Check for any unexpected output
+			$captured_output = ob_get_clean();
+			if ( ! empty( $captured_output ) ) {
+				Lekkapay_Logger::error( 'Unexpected output during refund processing', [
+					'order_id' => $order_id,
+					'output' => $captured_output,
+				] );
+			}
+
+			// Return clean WP_Error for WooCommerce refund handling
+			return new WP_Error(
+				'lekkapay_refund_failed',
+				sprintf(
+					/* translators: %1$s: operation type (void/refund), %2$s: error message */
+					__( 'LekkaPay %1$s failed: %2$s', 'woocommerce-lekkapay' ),
+					$operation_type,
+					$error_message
+				)
+			);
+		}
+
+		// Clean any captured output before returning success
+		$captured_output = ob_get_clean();
+		if ( ! empty( $captured_output ) ) {
+			Lekkapay_Logger::error( 'Unexpected output during refund processing (success case)', [
+				'order_id' => $order_id,
+				'output' => $captured_output,
+			] );
 		}
 
 		return $this->handle_successful_refund_response( $order, $response, $amount, $operation_type );

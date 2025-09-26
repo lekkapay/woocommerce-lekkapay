@@ -5,6 +5,109 @@ All notable changes to the WooCommerce LekkaPay Gateway plugin will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2025-09-26
+
+### Fixed
+- **Refund Error Messages**: Fixed "Invalid JSON response" alerts in WooCommerce admin when refunds fail
+  - Removed complex JavaScript error interception that was causing conflicts
+  - Simplified error handling to use clean WP_Error returns from payment gateway
+  - Added output buffering in `process_refund` method to prevent output corruption
+  - Eliminated AJAX handler hooks that were interfering with WooCommerce's error processing
+  - Improved error message clarity with proper translation support
+
+### Enhanced
+- **Admin User Experience**: Store admins now see clear error messages instead of generic "Invalid JSON response"
+- **Error Handling Reliability**: Refund errors are now properly detected and displayed in the WordPress admin
+- **Order Notes**: Failed operations continue to be logged in order notes with detailed error information
+
+### Technical
+- Removed complex `custom_ajax_error_handler` and `intercept_refund_ajax` methods
+- Simplified refund error handling with clean WP_Error objects
+- Added output buffering to catch and log any unexpected output during refund processing
+- Enhanced error logging to detect potential JSON corruption sources
+- Maintained backward compatibility while improving error message delivery
+
+## [1.0.9] - 2025-09-25
+
+### Enhanced
+- **Order Notes for Failed Operations**: Added comprehensive order notes for failed refund, void, and verification operations
+  - Failed refunds now show "LekkaPay refund failed: [error message]" in order notes
+  - Failed voids now show "LekkaPay void failed: [error message]" in order notes
+  - Void-to-refund fallback process shows detailed notes for each step:
+    - Initial void failure with reason
+    - Fallback refund attempt status
+    - Final success or failure with specific error
+  - Failed retrieve verification shows specific error details:
+    - Missing original order ID
+    - API call failures with error messages
+    - Data validation mismatches between webhook and retrieve API
+    - System errors during verification process
+
+### Improved
+- **Admin User Experience**: Store admins can now see exactly why refunds, voids, or payment verifications failed directly in the order notes
+- **Troubleshooting**: Clear error messages in order notes make it easier to identify and resolve payment processing issues
+- **Transparency**: All LekkaPay API failures are now documented in the order history with specific error details
+
+### Technical
+- Added order notes to all failure paths in `process_refund()` method
+- Enhanced webhook verification failure logging with detailed order notes
+- Improved fallback operation tracking with step-by-step notes
+- All error messages are properly translated and user-friendly
+
+## [1.0.8] - 2025-09-25
+
+### Fixed
+- **Refund API Request Structure**: Updated refund API call to match LekkaPay's expected request format
+  - Moved `amount` and `currency` fields inside the `order` object as required by LekkaPay API
+  - Added currency parameter to refund method (defaults to order currency)
+  - Updated gateway refund calls to pass order currency correctly
+  - Fixed both primary refund and fallback void-to-refund operations
+
+### Technical
+- Updated `Lekkapay_API_Client::refund()` method signature to include currency parameter
+- Enhanced refund payload structure to match LekkaPay API specification
+- Ensured consistent currency handling across all refund operations
+
+## [1.0.7] - 2025-09-25
+
+### Fixed
+- **Refund API Error Detection**: Fixed refund processing to properly detect API-level errors
+  - Enhanced `Lekkapay_API_Response::is_error()` to check LekkaPay response body for error conditions
+  - Now detects `response.code` != "00"/"0" as errors (e.g., code 99 "Transaction not found")
+  - Now detects `tran.result` == "ERROR"/"FAILED" as errors
+  - Now detects `order.status` == "INVALID_REQUEST"/"ERROR"/"FAILED" as errors
+  - Updated `get_error_message()` to extract error text from `response.text` field
+  - Added debug logging to track error detection in API responses
+
+### Enhanced
+- **Refund Error Handling**: Refunds now properly fail and return error messages when LekkaPay API returns errors
+- **Error Logging**: Better error detection and logging for troubleshooting refund issues
+- **API Response Validation**: More robust validation of LekkaPay API responses beyond HTTP status codes
+
+### Technical
+- Fixed issue where HTTP 200 responses with API errors were treated as successful
+- Enhanced error message extraction to handle LekkaPay's response format
+- Added comprehensive error condition checking for all LekkaPay API operations
+
+## [1.0.6] - 2025-09-25
+
+### Fixed
+- **Webhook Processing**: Fixed webhook payload processing to handle LekkaPay's actual webhook structure
+  - Updated order ID extraction to read from `order.id` field
+  - Fixed transaction ID extraction to read from `tran.id` field
+  - Enhanced payment method detection from `tran.card_brand` and `tran.type` fields
+  - Updated card details extraction to use `tokenVaultResponse.truncated_pan`
+  - Fixed payment status detection to handle `order.status` and `tran.result` fields
+  - Improved tokenization support for saved payment methods
+  - Enhanced payment verification with correct field mappings
+
+### Technical
+- Updated `extract_order_id()` method to handle LekkaPay webhook structure
+- Enhanced payment data extraction in all webhook handlers
+- Improved error handling and logging for webhook debugging
+- Fixed case-sensitive status comparison (now uses uppercase comparison)
+- Enhanced retrieve API verification with proper payload field mapping
+
 ## [1.0.5] - 2025-09-25
 
 ### Added

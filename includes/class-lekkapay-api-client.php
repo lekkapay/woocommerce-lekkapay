@@ -142,11 +142,12 @@ class Lekkapay_API_Client {
 	 *
 	 * @param string $order_id       Original order ID.
 	 * @param float  $amount         Refund amount.
+	 * @param string $currency       Order currency.
 	 * @param string $reason         Refund reason.
 	 * @param string $payment_method Payment method used (card, eft, etc).
 	 * @return Lekkapay_API_Response
 	 */
-	public function refund( $order_id, $amount, $reason = '', $payment_method = 'CARD' ) {
+	public function refund( $order_id, $amount, $currency = 'ZAR', $reason = '', $payment_method = 'CARD' ) {
 		$url = $this->get_refund_api_url( '/refund' );
 
 		$payload = [
@@ -157,8 +158,9 @@ class Lekkapay_API_Client {
 			],
 			'order' => [
 				'ID' => $order_id,
+				'amount' => $amount,
+				'currency' => strtoupper( $currency ),
 			],
-			'amount' => $amount,
 		];
 
 		if ( ! empty( $reason ) ) {
@@ -364,7 +366,58 @@ class Lekkapay_API_Response {
 	 * @return bool
 	 */
 	public function is_error() {
-		return $this->is_error;
+		// First check if it was marked as HTTP error
+		if ( $this->is_error ) {
+			return true;
+		}
+
+		// Check LekkaPay specific error conditions in response body
+		if ( $this->data && is_array( $this->data ) ) {
+			// Check response code - should be "00" or "0" for success
+			if ( isset( $this->data['response']['code'] ) ) {
+				$code = (string) $this->data['response']['code'];
+				if ( $code !== '00' && $code !== '0' ) {
+					// Debug log for response code error detection
+					if ( function_exists( 'Lekkapay_Logger' ) ) {
+						Lekkapay_Logger::debug( 'API error detected - response code', [
+							'code' => $code,
+							'expected' => '00 or 0',
+						] );
+					}
+					return true;
+				}
+			}
+
+			// Check transaction result - should be "SUCCESS" for success
+			if ( isset( $this->data['tran']['result'] ) ) {
+				$result = strtoupper( $this->data['tran']['result'] );
+				if ( $result === 'ERROR' || $result === 'FAILED' ) {
+					// Debug log for transaction result error detection
+					if ( function_exists( 'Lekkapay_Logger' ) ) {
+						Lekkapay_Logger::debug( 'API error detected - transaction result', [
+							'result' => $result,
+						] );
+					}
+					return true;
+				}
+			}
+
+			// Check order status - should not be error states
+			if ( isset( $this->data['order']['status'] ) ) {
+				$status = strtoupper( $this->data['order']['status'] );
+				if ( in_array( $status, [ 'INVALID_REQUEST', 'ERROR', 'FAILED' ], true ) ) {
+					// Debug log for order status error detection
+					if ( function_exists( 'Lekkapay_Logger' ) ) {
+						Lekkapay_Logger::debug( 'API error detected - order status', [
+							'status' => $status,
+						] );
+					}
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -372,16 +425,21 @@ class Lekkapay_API_Response {
 	 *
 	 * @return string
 	 */
-	public function message() {
+	public function get_error_message() {
 		if ( $this->error_message ) {
 			return $this->error_message;
 		}
 
-		if ( $this->is_error && $this->data ) {
+		if ( $this->is_error() && $this->data ) {
+			// Handle LekkaPay response format
+			if ( isset( $this->data['response']['text'] ) ) {
+				return $this->data['response']['text'];
+			}
+
 			// Handle OpenAPI spec error format
 			if ( isset( $this->data['error']['message'] ) ) {
 				$error_message = $this->data['error']['message'];
-				
+
 				// Add detail messages if available
 				if ( isset( $this->data['error']['details'] ) && is_array( $this->data['error']['details'] ) ) {
 					$details = [];
@@ -394,7 +452,7 @@ class Lekkapay_API_Response {
 						$error_message .= ': ' . implode( ', ', $details );
 					}
 				}
-				
+
 				return $error_message;
 			}
 
@@ -404,13 +462,22 @@ class Lekkapay_API_Response {
 			}
 
 			if ( isset( $this->data['error'] ) ) {
-				return is_array( $this->data['error'] ) 
-					? wp_json_encode( $this->data['error'] ) 
+				return is_array( $this->data['error'] )
+					? wp_json_encode( $this->data['error'] )
 					: $this->data['error'];
 			}
 		}
 
-		return $this->is_error ? __( 'Unknown error occurred', 'woocommerce-lekkapay' ) : '';
+		return $this->is_error() ? __( 'Unknown error occurred', 'woocommerce-lekkapay' ) : '';
+	}
+
+	/**
+	 * Get error message (legacy method).
+	 *
+	 * @return string
+	 */
+	public function message() {
+		return $this->get_error_message();
 	}
 
 	/**

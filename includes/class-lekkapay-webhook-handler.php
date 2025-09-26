@@ -99,7 +99,9 @@ class Lekkapay_Webhook_Handler {
 
 			default:
 				// If no event type, try to process based on status
-				$status = $payment_data['status'] ?? '';
+				$status = $payment_data['order']['status'] ??
+						  $payment_data['tran']['result'] ??
+						  $payment_data['status'] ?? '';
 				return $this->handle_payment_status( $payment_data, $status );
 		}
 	}
@@ -112,7 +114,10 @@ class Lekkapay_Webhook_Handler {
 	 */
 	private function handle_payment_success( $payment_data ) {
 		$order_id = $this->extract_order_id( $payment_data );
-		$transaction_id = $payment_data['transaction_id'] ?? $payment_data['payment_id'] ?? $payment_data['id'] ?? '';
+		$transaction_id = $payment_data['tran']['id'] ??
+						  $payment_data['transaction_id'] ??
+						  $payment_data['payment_id'] ??
+						  $payment_data['id'] ?? '';
 
 		if ( ! $order_id ) {
 			Lekkapay_Logger::error( 'No order ID found in webhook data', [ 'data' => $payment_data ] );
@@ -133,6 +138,12 @@ class Lekkapay_Webhook_Handler {
 
 		// Perform retrieve verification for additional security
 		if ( ! $this->verify_payment_with_retrieve( $order, $transaction_id, $payment_data ) ) {
+			$order->add_order_note(
+				sprintf(
+					__( 'LekkaPay payment verification failed: Could not verify transaction %s via retrieve API. Payment rejected for security.', 'woocommerce-lekkapay' ),
+					$transaction_id
+				)
+			);
 			Lekkapay_Logger::error( 'Webhook payment verification failed via retrieve API' );
 			return false;
 		}
@@ -143,17 +154,25 @@ class Lekkapay_Webhook_Handler {
 		}
 
 		// Add payment method details
-		$payment_method = $payment_data['payment_method'] ?? '';
+		$payment_method = $payment_data['tran']['card_brand'] ??
+						  $payment_data['payment_method'] ?? '';
 		if ( ! empty( $payment_method ) ) {
-			$order->update_meta_data( '_lekkapay_payment_method', $payment_method );
-			
-			// Store payment type for refund/void operations
+			$order->update_meta_data( '_lekkapay_payment_method', strtolower( $payment_method ) );
+
+			// Store payment type for refund/void operations - use payment method mapping, not transaction type
 			$payment_type = $this->map_payment_method_to_type( $payment_method );
 			$order->update_meta_data( '_lekkapay_payment_type', $payment_type );
 		}
 
-		// Add card details if available
-		if ( isset( $payment_data['card'] ) ) {
+		// Add card details if available from tokenVaultResponse
+		if ( isset( $payment_data['tokenVaultResponse']['truncated_pan'] ) ) {
+			$card_details = [
+				'last4' => substr( $payment_data['tokenVaultResponse']['truncated_pan'], -4 ),
+				'brand' => strtolower( $payment_data['tran']['card_brand'] ?? 'card' ),
+			];
+			$order->update_meta_data( '_lekkapay_card_details', $card_details );
+		} elseif ( isset( $payment_data['card'] ) ) {
+			// Fallback to old card structure
 			$card_details = [
 				'last4' => $payment_data['card']['last4'] ?? '',
 				'brand' => $payment_data['card']['brand'] ?? '',
@@ -296,18 +315,19 @@ class Lekkapay_Webhook_Handler {
 	 * @return bool
 	 */
 	private function handle_payment_status( $payment_data, $status ) {
-		switch ( strtolower( $status ) ) {
-			case 'succeeded':
-			case 'completed':
-			case 'paid':
+		switch ( strtoupper( $status ) ) {
+			case 'SUCCESS':
+			case 'SUCCEEDED':
+			case 'COMPLETED':
+			case 'PAID':
 				return $this->handle_payment_success( $payment_data );
 
-			case 'failed':
-			case 'declined':
+			case 'FAILED':
+			case 'DECLINED':
 				return $this->handle_payment_failed( $payment_data );
 
-			case 'cancelled':
-			case 'canceled':
+			case 'CANCELLED':
+			case 'CANCELED':
 				return $this->handle_payment_cancelled( $payment_data );
 
 			default:
@@ -333,10 +353,22 @@ class Lekkapay_Webhook_Handler {
 			return;
 		}
 
-		$payment_token = $payment_data['payment_token'] ?? $payment_data['token'] ?? '';
-		$card_data = $payment_data['card'] ?? [];
+		$payment_token = $payment_data['tokenVaultResponse']['token'] ??
+						$payment_data['payment_token'] ??
+						$payment_data['token'] ?? '';
 
-		if ( empty( $payment_token ) || empty( $card_data ) ) {
+		// Extract card data from either tokenVaultResponse or fallback to card structure
+		$card_data = [];
+		if ( isset( $payment_data['tokenVaultResponse'] ) ) {
+			$card_data = [
+				'last4' => substr( $payment_data['tokenVaultResponse']['truncated_pan'] ?? '', -4 ),
+				'brand' => strtolower( $payment_data['tran']['card_brand'] ?? '' ),
+			];
+		} else {
+			$card_data = $payment_data['card'] ?? [];
+		}
+
+		if ( empty( $payment_token ) || empty( array_filter( $card_data ) ) ) {
 			return;
 		}
 
@@ -369,9 +401,10 @@ class Lekkapay_Webhook_Handler {
 	 */
 	private function extract_order_id( $payment_data ) {
 		// Try various possible fields for order reference
-		$reference = $payment_data['reference'] ?? 
-					$payment_data['order_id'] ?? 
-					$payment_data['merchant_reference'] ?? 
+		$reference = $payment_data['order']['id'] ??
+					$payment_data['reference'] ??
+					$payment_data['order_id'] ??
+					$payment_data['merchant_reference'] ??
 					$payment_data['external_id'] ?? '';
 
 		if ( empty( $reference ) ) {
@@ -495,24 +528,43 @@ class Lekkapay_Webhook_Handler {
 		// Get stored order reference
 		$stored_order_id = $order->get_meta( '_lekkapay_original_order_id', true );
 		if ( empty( $stored_order_id ) ) {
+			$order->add_order_note(
+				__( 'LekkaPay verification failed: No original order ID stored for verification', 'woocommerce-lekkapay' )
+			);
 			Lekkapay_Logger::error( 'No stored order ID for retrieve verification' );
 			return false;
 		}
 
-		// Determine payment type from webhook data
-		$payment_method = $webhook_data['payment_method'] ?? 'card';
+		// Determine payment type from webhook data - use payment method, not transaction type
+		$payment_method = $webhook_data['tran']['card_brand'] ??
+						  $webhook_data['payment_method'] ?? 'card';
+		// Always map the payment method to get the correct type (CARD, not SALE)
 		$payment_type = $this->map_payment_method_to_type( $payment_method );
 
 		try {
 			// Create API client instance (use gateway's instance)
 			$api_client = $this->gateway->get_api_client();
 
+			Lekkapay_Logger::debug( 'Attempting retrieve verification', [
+				'stored_order_id' => $stored_order_id,
+				'transaction_id' => $transaction_id,
+				'payment_type' => $payment_type,
+				'payment_method' => $payment_method,
+			], $this->gateway->debug_enabled() );
+
 			// Perform retrieve verification
 			$response = $api_client->retrieve_payment_verification( $stored_order_id, $transaction_id, $payment_type );
 
 			if ( $response->is_error() ) {
+				$error_message = $response->get_error_message();
+				$order->add_order_note(
+					sprintf(
+						__( 'LekkaPay verification failed: Retrieve API call failed - %s', 'woocommerce-lekkapay' ),
+						$error_message
+					)
+				);
 				Lekkapay_Logger::error( 'Retrieve verification API call failed', [
-					'error' => $response->get_error_message(),
+					'error' => $error_message,
 				] );
 				return false;
 			}
@@ -521,6 +573,12 @@ class Lekkapay_Webhook_Handler {
 
 			// Validate the retrieve response matches webhook data
 			if ( ! $this->validate_webhook_against_retrieve( $webhook_data, $retrieve_data, $transaction_id, $order ) ) {
+				$order->add_order_note(
+					sprintf(
+						__( 'LekkaPay verification failed: Transaction data mismatch between webhook and retrieve API for transaction %s', 'woocommerce-lekkapay' ),
+						$transaction_id
+					)
+				);
 				Lekkapay_Logger::error( 'Webhook data validation against retrieve response failed' );
 				return false;
 			}
@@ -533,6 +591,12 @@ class Lekkapay_Webhook_Handler {
 			return true;
 
 		} catch ( Exception $e ) {
+			$order->add_order_note(
+				sprintf(
+					__( 'LekkaPay verification failed: System error during retrieve verification - %s', 'woocommerce-lekkapay' ),
+					$e->getMessage()
+				)
+			);
 			Lekkapay_Logger::error( 'Webhook retrieve verification exception', [
 				'message' => $e->getMessage(),
 				'transaction_id' => $transaction_id,
