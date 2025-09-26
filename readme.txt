@@ -4,13 +4,13 @@ Tags: woocommerce, payment gateway, credit card, instant eft, crypto, vouchers, 
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 8.0
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 WC requires at least: 8.0
 WC tested up to: 10.2
 License: GPL v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Accept secure payments via LekkaPay's Hosted Payment Page - Cards, Instant EFT, Vouchers, Crypto, and more. Full WooCommerce Blocks support.
+Accept secure payments via LekkaPay's Hosted Payment Page with professional WooCommerce Blocks UI, customizable branding, and enhanced security.
 
 == Description ==
 
@@ -25,15 +25,17 @@ The WooCommerce LekkaPay Gateway plugin allows you to accept payments on your Wo
 
 **Key Features:**
 
-* **WooCommerce Blocks** - Full support for new checkout blocks and classic checkout
+* **Professional WooCommerce Blocks** - Enhanced checkout UI with LekkaPay branding, payment method icons, and responsive design
+* **Admin Customization Controls** - Complete control over checkout block appearance, logo display, and custom messaging
 * **PCI SAQ-A Compliant** - No card data touches your server
-* **Smart Refunds** - Automatic void/refund logic for same-day transactions
-* **Enhanced Security** - Webhook verification and Retrieve API validation
+* **Enhanced Security** - Multiple verification layers including webhook signatures and Retrieve API confirmation
+* **Smart Refunds** - Automatic void/refund logic with intelligent fallback handling
+* **Comprehensive Order Management** - Detailed tracking with order notes for all operations
 * **Tokenization** - Secure payment method storage for returning customers
-* **WooCommerce Subscriptions** - Complete recurring payment support
+* **WooCommerce Subscriptions** - Complete recurring payment support with automatic renewals
 * **Real-time Webhooks** - Instant payment status updates with signature verification
 * **HPOS Compatible** - Full High-Performance Order Storage support
-* **Advanced Logging** - Comprehensive debug mode for troubleshooting
+* **Advanced Error Handling** - User-friendly error messages and detailed troubleshooting information
 * **Multi-Currency** - Support for various currencies
 
 == Installation ==
@@ -98,11 +100,15 @@ Use the Sandbox environment with test credentials provided by LekkaPay. You can 
 
 = Does this work with WooCommerce Blocks checkout? =
 
-Yes! Version 1.0.2+ includes full support for both WooCommerce's new checkout blocks and the classic checkout shortcode. The plugin automatically detects which checkout system you're using and provides the appropriate integration.
+Yes! Version 1.1.0 includes professional WooCommerce Blocks support with enhanced UI, LekkaPay branding, payment method icons, and complete admin customization controls. The plugin works with both the new checkout blocks and classic checkout shortcode.
+
+= Can I customize the checkout block appearance? =
+
+Absolutely! Version 1.1.0 includes comprehensive customization options: toggle logo display, show/hide payment method icons, select specific icons to display, and customize feature text messages. All settings are available in the LekkaPay payment method configuration.
 
 = Why isn't the payment gateway showing at checkout? =
 
-If you're using WooCommerce checkout blocks, ensure you have plugin version 1.0.2 or higher. For classic checkout, make sure the gateway is enabled in WooCommerce → Settings → Payments → LekkaPay, and verify your API credentials are correctly configured.
+If you're using WooCommerce checkout blocks, ensure you have plugin version 1.1.0 or higher for full blocks support. For classic checkout, make sure the gateway is enabled in WooCommerce → Settings → Payments → LekkaPay, and verify your API credentials are correctly configured.
 
 == Screenshots ==
 
@@ -114,40 +120,33 @@ If you're using WooCommerce checkout blocks, ensure you have plugin version 1.0.
 
 == Changelog ==
 
-= 1.0.2 =
-* Added: Full WooCommerce Blocks support for new checkout experience
-* Added: Enhanced debug tools with comprehensive blocks testing
-* Added: Retrieve API verification for enhanced security
-* Fixed: Payment gateway not showing in WooCommerce checkout blocks
-* Fixed: Hook registration timing issues for blocks integration
-* Improved: Plugin architecture for modern WooCommerce checkout compatibility
-
-= 1.0.1 =
-* Added: WooCommerce Blocks support infrastructure
-* Added: Enhanced debugging capabilities
-* Improved: Plugin architecture preparation for checkout blocks
+= 1.1.0 =
+* Added: Professional WooCommerce Blocks UI with LekkaPay branding, payment method icons, and responsive design
+* Added: Comprehensive admin customization controls for checkout block appearance
+* Added: Advanced security with Retrieve API verification layer for payment notifications
+* Added: Comprehensive order management with detailed tracking and operation notes
+* Enhanced: Payment processing reliability with improved API error detection and webhook handling
+* Enhanced: Admin experience with user-friendly error messages and detailed troubleshooting information
+* Enhanced: Modern WordPress architecture with HPOS compatibility and clean error handling
+* Improved: Developer experience with comprehensive logging, debug tools, and clean code architecture
 
 = 1.0.0 =
 * Initial release
 * Support for Cards, Instant EFT, Vouchers, Cryptocurrency, Digital Wallets
 * PCI SAQ-A compliant hosted payment page
-* Tokenization support
+* Tokenization support with WooCommerce Subscriptions compatibility
 * Smart refund/void logic for same-day transactions
 * Real-time webhook integration with signature verification
 * HPOS (High-Performance Order Storage) compatibility
-* Comprehensive debug logging
-* Multi-currency support
+* Comprehensive debug logging and multi-currency support
 
 == Upgrade Notice ==
 
-= 1.0.2 =
-Major update: Adds full WooCommerce Blocks support. If you're using the new WooCommerce checkout blocks, this update is essential for payment gateway compatibility.
-
-= 1.0.1 =
-Preparation update for WooCommerce Blocks support. Recommended for all users.
+= 1.1.0 =
+Major feature release: Professional WooCommerce Blocks UI with complete customization controls, enhanced security features, and improved admin experience. Highly recommended for all users, especially those using WooCommerce checkout blocks.
 
 = 1.0.0 =
-Initial release of the WooCommerce LekkaPay Gateway plugin.
+Initial release of the WooCommerce LekkaPay Gateway plugin with comprehensive payment method support.
 
 == Support ==
 

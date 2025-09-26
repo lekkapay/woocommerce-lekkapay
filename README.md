@@ -4,15 +4,23 @@ Accept secure payments with LekkaPay's comprehensive payment gateway for WooComm
 
 ## Features
 
-- **Multi-Payment Methods**: Cards, Instant EFT, Vouchers, Cryptocurrency
+### Payment Methods & Security
+- **Multi-Payment Methods**: Cards, Instant EFT, Vouchers, Cryptocurrency, Mobile Money
 - **PCI SAQ-A Compliant**: Hosted Payment Page - no sensitive data stored on your server
-- **WooCommerce Blocks**: Full support for both classic checkout and new WooCommerce checkout blocks
-- **Tokenization**: Secure payment method storage for returning customers
-- **Smart Refunds**: Automatic void/refund logic for same-day transactions
-- **Real-time Webhooks**: Instant payment status updates with signature verification
-- **Advanced Logging**: Comprehensive debug mode for troubleshooting
+- **Enhanced Security**: Multiple verification layers including webhook signatures and Retrieve API confirmation
+- **Tokenization**: Secure payment method storage for returning customers with automatic subscription renewals
+
+### Modern WordPress Integration
+- **WooCommerce Blocks**: Full support with professional UI, customizable branding, and payment method icons
 - **HPOS Compatible**: Full support for WooCommerce High-Performance Order Storage
-- **Retrieve API Verification**: Additional security layer to prevent fraudulent payment notifications
+- **Responsive Design**: Mobile-optimized checkout experience with dark mode support
+- **Admin Customization**: Complete control over checkout block appearance and messaging
+
+### Advanced Payment Processing
+- **Smart Refunds**: Automatic void/refund logic with intelligent fallback handling
+- **Real-time Webhooks**: Instant payment status updates with signature verification
+- **Comprehensive Logging**: Detailed order notes and error tracking for all operations
+- **Enhanced Error Handling**: User-friendly error messages and troubleshooting information
 
 ## Requirements
 
@@ -68,7 +76,18 @@ Accept secure payments with LekkaPay's comprehensive payment gateway for WooComm
 | **Session Expiry** | How long payment sessions remain valid (30 minutes - 24 hours) |
 | **Debug Mode** | Enable detailed logging for troubleshooting |
 
-### 3. Configure Webhooks
+### 4. Configure Checkout Blocks (Optional)
+
+For WooCommerce Blocks users, additional customization options are available:
+
+| Setting | Description |
+|---------|-------------|
+| **Show Logo** | Display LekkaPay logo in checkout blocks |
+| **Show Payment Icons** | Display payment method icons (Cards, EFT, Crypto, etc.) |
+| **Block Payment Icons** | Select specific icons to show (overrides payment methods setting) |
+| **Feature Text 1-3** | Customize the feature highlight messages shown to customers |
+
+### 5. Configure Webhooks
 
 Set up webhooks in your LekkaPay dashboard for real-time updates:
 
@@ -140,7 +159,7 @@ The plugin intelligently handles refunds and voids:
 ### Common Issues
 
 #### "Payment gateway not showing at checkout"
-- **WooCommerce Blocks**: Ensure you're using plugin version 1.0.2+ for checkout blocks support
+- **WooCommerce Blocks**: Ensure you're using plugin version 1.1.0+ for full checkout blocks support with enhanced UI
 - **Classic Checkout**: Replace checkout block with `[woocommerce_checkout]` shortcode if needed
 - Verify API credentials are set correctly
 - Check that gateway is enabled in settings
@@ -226,26 +245,22 @@ This plugin is licensed under the GPL v2 or later.
 
 ## Changelog
 
-### 1.0.2 (2024-09-24)
-#### Added
-- Full WooCommerce Blocks support for new checkout experience
-- Enhanced debug script with comprehensive blocks testing
-- Additional webhook verification through Retrieve API calls
-- Improved error handling for checkout blocks compatibility
+### 1.1.0 (2025-09-26)
+#### Major Features Added
+- **Enhanced WooCommerce Blocks Support**: Professional checkout UI with LekkaPay branding, payment method icons, and responsive design
+- **Admin Customization Controls**: Complete control over checkout block appearance with logo toggle, icon selection, and custom feature messaging
+- **Advanced Security**: Retrieve API verification layer for payment notification authentication
+- **Comprehensive Order Management**: Detailed tracking with order notes for all operations and intelligent void/refund fallback processing
 
-#### Fixed
-- Payment gateway not showing in WooCommerce checkout blocks
-- Blocks integration timing issues
-- Hook registration for payment method type registration
+#### Enhanced Capabilities
+- **Improved Payment Processing**: Enhanced API error detection, proper LekkaPay response handling, and optimized webhook processing
+- **Superior Admin Experience**: User-friendly error messages, detailed operation tracking, and enhanced refund error handling
+- **Modern Architecture**: Built for current WordPress/WooCommerce standards with HPOS compatibility and clean error handling
 
-### 1.0.1 (2024-09-23)
-#### Added
-- WooCommerce Blocks support infrastructure
-- Enhanced debugging capabilities
-- Blocks support detection in debug tools
-
-#### Improved
-- Plugin architecture for checkout blocks compatibility
+#### Technical Excellence
+- **Developer Experience**: Comprehensive error logging, debug tools, and clean code architecture
+- **Security Enhancements**: Multiple verification layers, secure token handling, and payment method validation
+- **WordPress Integration**: WooCommerce Blocks support, modern payment method architecture, and proper WP_Error handling
 
 ### 1.0.0
 #### Initial Release
@@ -255,12 +270,9 @@ This plugin is licensed under the GPL v2 or later.
 - WooCommerce Subscriptions support with automatic renewals
 - Smart refund/void logic for same-day transactions
 - Real-time webhook integration with signature verification
-- Retrieve API verification for enhanced security
 - HPOS (High-Performance Order Storage) compatibility
 - Comprehensive debug logging
 - Multi-currency support
 - Advanced payment method configuration
-- Statement descriptor customization
-- Session expiry management
 
 ---
