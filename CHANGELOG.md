@@ -5,6 +5,12 @@ All notable changes to the WooCommerce LekkaPay Gateway plugin will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-01-22
+
+### Fixed
+- API amounts are now rounded to two decimal places for refund and token charge requests to prevent floating point precision issues
+- Order references now use shop name prefix (e.g., "IansBicycles-1231") instead of generic "WC-1231" for better identification in the LekkaPay dashboard
+
 ## [1.1.0] - 2025-09-26
 
 ### Added

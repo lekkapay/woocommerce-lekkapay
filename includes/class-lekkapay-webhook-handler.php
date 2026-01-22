@@ -411,9 +411,9 @@ class Lekkapay_Webhook_Handler {
 			return null;
 		}
 
-		// Extract order ID from reference (assuming format: WC-123 or just 123)
-		if ( strpos( $reference, 'WC-' ) === 0 ) {
-			$order_id = (int) str_replace( 'WC-', '', $reference );
+		// Extract order ID from reference (format: {ShopPrefix}-123 or WC-123 or just 123)
+		if ( preg_match( '/-(\d+)$/', $reference, $matches ) ) {
+			$order_id = (int) $matches[1];
 		} else {
 			$order_id = (int) $reference;
 		}

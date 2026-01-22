@@ -173,13 +173,37 @@ trait Lekkapay_Order_Utils {
 	 * @return string
 	 */
 	protected function generate_order_reference( $order, $suffix = '' ) {
-		$reference = 'WC-' . $order->get_id();
-		
+		$prefix    = $this->get_order_reference_prefix();
+		$reference = $prefix . '-' . $order->get_id();
+
 		if ( ! empty( $suffix ) ) {
 			$reference .= '-' . $suffix;
 		}
 
 		return $reference;
+	}
+
+	/**
+	 * Get the order reference prefix based on shop name.
+	 *
+	 * @return string
+	 */
+	protected function get_order_reference_prefix() {
+		$site_name = get_bloginfo( 'name' );
+
+		if ( empty( $site_name ) ) {
+			return 'WC';
+		}
+
+		// Take the first word and sanitize it
+		$words = preg_split( '/\s+/', $site_name );
+		$prefix = $words[0] ?? 'WC';
+
+		// Remove non-alphanumeric characters and limit length
+		$prefix = preg_replace( '/[^a-zA-Z0-9]/', '', $prefix );
+		$prefix = substr( $prefix, 0, 15 );
+
+		return ! empty( $prefix ) ? $prefix : 'WC';
 	}
 
 	/**

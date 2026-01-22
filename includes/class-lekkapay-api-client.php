@@ -158,7 +158,7 @@ class Lekkapay_API_Client {
 			],
 			'order' => [
 				'ID' => $order_id,
-				'amount' => $amount,
+				'amount' => round( (float) $amount, 2 ),
 				'currency' => strtoupper( $currency ),
 			],
 		];
@@ -211,7 +211,7 @@ class Lekkapay_API_Client {
 
 		$payload = [
 			'token'     => $token,
-			'amount'    => $amount,
+			'amount'    => round( (float) $amount, 2 ),
 			'currency'  => $currency,
 			'reference' => $reference,
 		];

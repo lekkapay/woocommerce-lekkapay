@@ -4,7 +4,7 @@ Tags: woocommerce, payment gateway, credit card, instant eft, crypto, vouchers, 
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 WC requires at least: 8.0
 WC tested up to: 10.2
 License: GPL v2 or later
@@ -120,6 +120,10 @@ If you're using WooCommerce checkout blocks, ensure you have plugin version 1.1.
 
 == Changelog ==
 
+= 1.2.0 =
+* Fixed: API amounts now rounded to two decimal places for refund and token charge requests
+* Fixed: Order references now use shop name prefix (e.g., "YourShop-1231") instead of generic "WC-1231"
+
 = 1.1.0 =
 * Added: Professional WooCommerce Blocks UI with LekkaPay branding, payment method icons, and responsive design
 * Added: Comprehensive admin customization controls for checkout block appearance
@@ -141,6 +145,9 @@ If you're using WooCommerce checkout blocks, ensure you have plugin version 1.1.
 * Comprehensive debug logging and multi-currency support
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Bug fix release: Improved API amount handling and customizable order reference prefixes based on shop name.
 
 = 1.1.0 =
 Major feature release: Professional WooCommerce Blocks UI with complete customization controls, enhanced security features, and improved admin experience. Highly recommended for all users, especially those using WooCommerce checkout blocks.
